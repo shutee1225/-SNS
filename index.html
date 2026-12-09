@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Let's head out!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,800;1,800&display=swap');
+
+  :root {
+    --bg-main: #f4f7f6;
+    --card-bg: #ffffff;
+    --primary: #2d5248;
+    --primary-hover: #223e37;
+    --info-bg: #edf3f0;
+    --comment-bg: #f5f8f7;
+    --text-main: #232d2b;
+    --text-muted: #627571;
+    --border-color: #dce6e3;
+    --danger-red: #d9534f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    line-height: 1.6;
+    padding: 115px 16px 100px 16px;
+    max-width: 1200px;
+    margin: 0 auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    position: fixed; top: 0; left: 50%;
+    transform: translateX(-50%); width: 100%; max-width: 1200px;
+    background-color: rgba(244, 247, 246, 0.95);
+    backdrop-filter: blur(8px);
+    padding: 16px 20px 0 20px; z-index: 100;
+  }
+  .header-logo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .logo-title { display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background-color: var(--primary); }
+
+  h1 {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    font-size: 1.45rem; font-weight: 800; font-style: italic; letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #1e3b33 0%, #3f7869 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block;
+  }
+
+  .current-user-badge {
+    display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--primary);
+    background: var(--info-bg); padding: 4px 10px; border-radius: 20px; cursor: pointer;
+  }
+
+  .nav-bar { display: flex; justify-content: flex-start; gap: 8px; border-bottom: 1px solid var(--border-color); overflow-x: auto; white-space: nowrap; }
+  .nav-tab {
+    background: transparent; border: none; border-bottom: 2px solid transparent; padding: 10px 8px;
+    font-size: 0.8rem; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; flex-shrink: 0;
+  }
+  .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  .layout-container { display: grid; grid-template-columns: 240px 1fr 260px; gap: 20px; align-items: start; }
+
+  .sidebar-panel { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; position: sticky; top: 115px; }
+  .sidebar-title { font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
+
+  .search-input-box { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 18px; font-size: 0.82rem; outline: none; background: var(--bg-main); }
+  .search-clear-btn { margin-top: 8px; width: 100%; background: transparent; border: 1px solid var(--border-color); border-radius: 12px; padding: 4px; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; }
+
+  .ranking-section { margin-bottom: 18px; }
+  .ranking-section:last-child { margin-bottom: 0; }
+  .ranking-list { list-style: none; }
+  .ranking-item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; }
+  .ranking-rank { font-weight: 700; color: var(--primary); width: 16px; flex-shrink: 0; }
+  .ranking-link { color: var(--text-main); text-decoration: none; cursor: pointer; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
+  .ranking-link:hover { color: var(--primary); text-decoration: underline; }
+  .ranking-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+  @media (max-width: 960px) {
+    .layout-container { grid-template-columns: 1fr; }
+    .sidebar-panel { position: static; }
+  }
+
+  .page-view { display: none; }
+  .page-view.active { display: block; }
+
+  .card { background-color: var(--card-bg); border-radius: 16px; padding: 24px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.02); scroll-margin-top: 120px; }
+
+  .user-profile { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .user-avatar { width: 38px; height: 38px; border-radius: 50%; background: #c2d6ce; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; overflow: hidden; flex-shrink: 0; border: 1px solid var(--border-color); }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-meta { display: flex; flex-direction: column; line-height: 1.2; }
+  .user-name { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+  .post-time { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+  .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .post-title { font-size: 1.2rem; color: var(--primary); font-weight: 700; }
+  .views-badge { background-color: var(--info-bg); color: var(--text-muted); font-size: 0.75rem; padding: 3px 10px; border-radius: 10px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+
+  .info-grid { background-color: var(--info-bg); border-radius: 8px; padding: 12px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .info-item .label { font-size: 0.72rem; color: var(--text-muted); display: block; }
+  .info-item .value { font-size: 0.85rem; font-weight: 600; color: var(--text-main); }
+
+  .map-container { width: 100%; height: 260px; border-radius: 10px; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border-color); background: #e5ece9; }
+  .map-container iframe { width: 100%; height: 100%; border: 0; }
+
+  .section-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); margin-top: 12px; margin-bottom: 2px; }
+  .section-body { font-size: 0.9rem; color: var(--text-main); line-height: 1.6; margin-bottom: 10px; }
+
+  .like-btn { background: #fff; border: 1px solid var(--border-color); border-radius: 18px; padding: 5px 14px; font-size: 0.82rem; font-weight: 600; color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; margin: 8px 0; transition: background 0.2s; }
+  .like-btn.liked { background: #fdf2f2; color: var(--danger-red); border-color: #f2c6c6; }
+
+  .cancel-btn { background: #fff; border: 1px solid var(--danger-red); color: var(--danger-red); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .cancel-btn:hover { background: #fdf2f2; }
+
+  .comment-section { background-color: var(--comment-bg); border-radius: 10px; padding: 14px; margin-top: 14px; }
+  .comment-header { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+  .comment-list { list-style: none; margin-bottom: 10px; }
+  .comment-item { font-size: 0.83rem; color: var(--text-main); margin-bottom: 6px; display: flex; gap: 6px; }
+  .comment-form { display: flex; gap: 6px; }
+  .comment-input { flex: 1; border: 1px solid var(--border-color); border-radius: 18px; padding: 6px 14px; font-size: 0.82rem; background: #fff; outline: none; }
+  .comment-submit { background: var(--primary); color: #fff; border: none; border-radius: 18px; padding: 6px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+  .form-title { font-weight: 700; font-size: 1.05rem; color: var(--primary); margin-bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-family: inherit; font-size: 0.88rem; background: #fff; color: var(--text-main); outline: none; }
+  .form-group textarea { resize: vertical; height: 65px; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+
+  .unit-input-group { display: flex; gap: 6px; }
+  .unit-input-group input { flex: 1; }
+  .unit-input-group select { width: 85px; flex-shrink: 0; }
+
+  .submit-btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; }
+  .submit-btn:hover { background: var(--primary-hover); }
+
+  .attachment-card { background: var(--info-bg); border-radius: 8px; padding: 10px 12px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .post-image { width: 100%; max-height: 360px; object-fit: cover; border-radius: 8px; margin: 10px 0; }
+  .activity-summary { background: var(--primary); color: #fff; border-radius: 12px; padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-bottom: 20px; }
+  .bgm-card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+
+  .mini-player { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 700px; background: #2b4940; color: #fff; border-radius: 24px; padding: 8px 18px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 200; }
+  .player-title { font-size: 0.83rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .player-btn { background: #fff; color: var(--primary); border: none; border-radius: 16px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+
+/* Japan walking journey */
+.journey-hero{background:linear-gradient(135deg,#173f35,#43806f);color:#fff;border-radius:22px;padding:22px;margin-bottom:20px;box-shadow:0 15px 34px rgba(27,65,55,.22);position:relative;overflow:hidden}.journey-hero:after{content:"`;`;• ｡ﾟ✶";position:absolute;right:18px;top:3px;font-size:70px;opacity:.08;transform:rotate(-8deg)}.journey-kicker{font-size:.72rem;letter-spacing:.13em;opacity:.78;font-weight:800}.journey-title{font-size:1.35rem;margin:4px 0 2px}.journey-message{font-size:.86rem;opacity:.92;margin-bottom:15px}.journey-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.journey-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);padding:10px;border-radius:12px}.journey-stat small{display:block;font-size:.67rem;opacity:.78}.journey-stat strong{font-size:1.05rem}.progress-track{height:11px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin:13px 0 7px}.progress-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#d9f0b5,#fff0a8);transition:width .5s}.journey-next{font-size:.78rem;display:flex;justify-content:space-between;gap:8px}.daily-coach{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:20px}.coach-card{background:rgba(255,255,255,.88);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow)}.coach-card h3{font-size:.85rem;color:var(--primary);margin-bottom:5px}.coach-message{font-size:.92rem;font-weight:700}.mini-progress{height:8px;background:#dfeae6;border-radius:8px;overflow:hidden;margin:10px 0 3px}.mini-progress i{display:block;height:100%;background:linear-gradient(90deg,#4f8d7c,#87b6a9);border-radius:8px}.journey-badge{display:inline-flex;align-items:center;gap:5px;background:#edf5f2;color:#285348;padding:4px 9px;border-radius:20px;font-size:.72rem;font-weight:700;margin-top:8px}.goal-hint{font-size:.74rem;color:var(--muted)}
+@media(max-width:640px){.journey-hero{padding:17px;border-radius:18px}.journey-title{font-size:1.16rem}.journey-stats{grid-template-columns:1fr 1fr}.daily-coach{grid-template-columns:1fr}.journey-stat{padding:9px}.journey-next{display:block}.journey-next span{display:block}.coach-card{padding:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <div class="logo-title">
+      <div class="logo-dot"></div>
+      <h1>Let's head out!</h1>
+    </div>
+    <div class="current-user-badge" onclick="switchPage('profile')">
+      <div class="user-avatar" id="headerUserAvatar" style="width:22px; height:22px; font-size:0.65rem;">U</div>
+      <span id="headerUserName">ユーザー</span>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <button class="nav-tab active" onclick="switchPage('timeline')">みんなの投稿</button>
+    <button class="nav-tab" onclick="switchPage('post')">投稿する</button>
+    <button class="nav-tab" onclick="switchPage('gps')">📍 ルート記録</button>
+    <button class="nav-tab" onclick="switchPage('record')">🎙 録音</button>
+    <button class="nav-tab" onclick="switchPage('mylogs')">自分の投稿</button>
+    <button class="nav-tab" onclick="switchPage('profile')">プロフィール</button>
+    <button class="nav-tab" onclick="switchPage('bgm')">BGM選択</button>
+  </nav>
+</header>
+
+<main class="layout-container">
+
+  <aside class="sidebar-panel sidebar-left">
+    <div class="sidebar-title">🔍 投稿を検索</div>
+    <input type="text" id="searchInput" class="search-input-box" placeholder="キーワード・場所で検索..." oninput="onSearchInput()">
+    <button class="search-clear-btn" onclick="clearSearch()">検索をクリア</button>
+  </aside>
+
+  <div class="content-main">
+    
+    <!-- 1. タイムライン -->
+    <section id="page-timeline" class="page-view active">
+      <div id="timeline-container"></div>
+    </section>
+
+    <!-- 2. 投稿する -->
+    <section id="page-post" class="page-view">
+      <div class="card">
+        <div class="form-title">散歩ログを記録する</div>
+        <form id="walkForm">
+          <div class="form-group">
+            <label>タイトル</label>
+            <input type="text" id="title" placeholder="例: 中島公園と豊平川沿いルート" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>日時</label>
+              <input type="datetime-local" id="datetime" required>
+            </div>
+            <div class="form-group">
+              <label>場所</label>
+              <input type="text" id="location" placeholder="例: 中島公園周辺" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>所要時間</label>
+              <div class="unit-input-group">
+                <input type="number" id="durationValue" placeholder="45" min="1" step="1" required>
+                <select id="durationUnit">
+                  <option value="分">分</option>
+                  <option value="時間">時間</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>移動距離</label>
+              <div class="unit-input-group">
+                <input type="number" id="distanceValue" placeholder="2.8" min="0" step="0.1" required>
+                <select id="distanceUnit">
+                  <option value="km">km</option>
+                  <option value="m">m</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- GPSルート連動エリア -->
+          <div class="form-group">
+            <label>GPSルート情報</label>
+            <div id="attachedGpsStatus">
+              <p style="font-size:0.8rem; color:var(--text-muted);">ルート情報はありません。「📍 ルート記録」タブから歩いた軌跡を追加できます。</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Google マイマップ（埋め込みHTML / 共有URL）</label>
+            <input type="text" id="mapInput" placeholder="Googleマップの「地図を埋め込む」HTML、またはマイマップURL" oninput="handleMapInput()">
+            <div id="mapPreviewArea" style="display:none; margin-top:8px;">
+              <div class="map-container" id="formMapContainer"></div>
+              <button type="button" class="cancel-btn" onclick="cancelMap()">✕ マップ選択をキャンセル</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>添付の環境音</label>
+            <div id="attachedAudioStatus">
+              <p style="font-size:0.8rem; color:var(--text-muted);">音声はありません。「🎙 録音」タブから環境音を追加できます。</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>おすすめポイント</label>
+            <textarea id="routePoint" placeholder="例: 木漏れ日が綺麗で、川沿いのベンチが休憩に最適です。"></textarea>
+          </div>
+          <div class="form-group">
+            <label>感想</label>
+            <textarea id="thoughts" placeholder="例: 水音を聞きながらリフレッシュできました。"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>写真（任意）</label>
+            <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)">
+            <div id="imagePreviewContainer" style="display:none; margin-top:8px;">
+              <img id="imagePreview" style="width:100%; max-height:280px; object-fit:cover; border-radius:8px;">
+              <div style="margin-top:6px;">
+                <button type="button" class="cancel-btn" onclick="cancelImage()">✕ 画像選択をキャンセル</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn">投稿する</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. GPSルート記録ページ（新設） -->
+    <section id="page-gps" class="page-view">
+      <div class="card">
+        <div class="form-title">📍 GPSで歩いたルートを記録する</div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+          スタートボタンを押すと、あなたの移動（始点と終点・軌跡）をGPSで自動記録します。
+        </p>
+
+        <div style="text-align: center; padding: 10px 0;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom:10px; font-family: monospace;" id="gpsTimer">00:00:00</div>
+          
+          <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 16px;">
+            <button type="button" class="submit-btn" id="gpsStartBtn" onclick="toggleGpsTracking()" style="width:auto; padding:10px 24px; border-radius:20px; background:var(--primary);">
+              ▶ 記録スタート
+            </button>
+          </div>
+          <p id="gpsStatusText" style="font-size:0.8rem; color:var(--text-muted);">ボタンを押すと現在地の取得を開始します</p>
+
+          <div id="gpsResultArea" style="display:none; margin-top: 20px; text-align: left; background: var(--info-bg); padding: 14px; border-radius: 10px;">
+            <h3 style="font-size: 0.9rem; color: var(--primary); margin-bottom: 6px;">記録されたルート情報</h3>
+            <p id="gpsSummaryText" style="font-size: 0.82rem; margin-bottom: 10px;"></p>
+            <button type="button" class="submit-btn" onclick="attachGpsToPost()">
+              このルート情報を投稿に添付する
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 録音ページ -->
+    <section id="page-record" class="page-view">
+      <div class="card">
+        <div class="form-title">環境音を録音する</div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+          現地で聴いた風の音や水の音を10秒間記録できます。
+        </p>
+        <div style="text-align: center; padding: 15px 0;">
+          <div style="font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom:10px; font-family: monospace;" id="recTimer">00:00.0</div>
+          <button type="button" class="submit-btn" id="recButton" onclick="toggleRecording()" style="width:auto; padding:10px 24px; border-radius:20px; background:var(--danger-red);">
+            🎙 録音スタート
+          </button>
+          <p id="recStatusText" style="font-size:0.8rem; color:var(--text-muted); margin-top:10px;">ボタンを押すと録音が始まります</p>
+
+          <div id="recordPreviewArea" style="display:none; margin-top: 16px; text-align: left;">
+            <div class="form-group">
+              <label>録音タイトル</label>
+              <input type="text" id="recAudioTitle" placeholder="例: 木々のざわめき">
+            </div>
+            <audio id="recordedAudioPlayer" controls style="width:100%; height:32px; margin:6px 0 10px 0;"></audio>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="submit-btn" onclick="attachAudioToPost()" style="flex:2;">この音声を投稿に添付する</button>
+              <button type="button" class="cancel-btn" onclick="cancelRecording()" style="flex:1; justify-content:center;">✕ キャンセル</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 自分の投稿 -->
+    <section id="page-mylogs" class="page-view">
+      <div class="activity-summary">
+        <div><span style="font-size:0.72rem; opacity:0.8;">投稿数</span><br><strong id="total-posts-count" style="font-size:1.3rem;">0</strong></div>
+        <div><span style="font-size:0.72rem; opacity:0.8;">閲覧数</span><br><strong id="total-views-count" style="font-size:1.3rem;">0</strong></div>
+        <div><span style="font-size:0.72rem; opacity:0.8;">LIKE</span><br><strong id="total-likes-count" style="font-size:1.3rem;">0</strong></div>
+      </div>
+      <div id="mylogs-container"></div>
+    </section>
+
+    <!-- 6. プロフィール設定 -->
+    <section id="page-profile" class="page-view">
+      <div class="card">
+        <div class="form-title">アカウント設定</div>
+        <form id="profileForm">
+          <div class="form-group" style="text-align: center; margin-bottom: 20px;">
+            <div class="user-avatar" id="profileAvatarPreview" style="width: 72px; height: 72px; font-size: 1.8rem; margin: 0 auto 12px auto;">U</div>
+            <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="previewProfileAvatar(event)">
+            <div style="display:flex; justify-content:center; gap:8px;">
+              <button type="button" class="cancel-btn" style="border-color:var(--primary); color:var(--primary);" onclick="document.getElementById('profileAvatarInput').click()">アイコン画像を変更</button>
+              <button type="button" class="cancel-btn" id="removeAvatarBtn" onclick="removeProfileAvatar()" style="display:none;">削除</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ユーザー名</label>
+            <input type="text" id="profileNameInput" placeholder="例: walker_ken" required>
+          </div>
+          <button type="submit" class="submit-btn">プロフィールを保存</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 7. BGM選択 -->
+    <section id="page-bgm" class="page-view">
+      <div class="card">
+        <h2 style="font-size: 1rem; color: var(--primary); margin-bottom: 4px;">背景BGM選択</h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted);">閲覧時のBGMを選択できます。</p>
+      </div>
+      <div class="bgm-card">
+        <div><h3 style="font-size:0.9rem;">水に沈むピアノ</h3><p style="font-size:0.75rem; color:var(--text-muted);">静かな水底の旋律</p></div>
+        <button class="cancel-btn" style="border-color:var(--primary); color:var(--primary);" onclick="selectTrack(0)">再生</button>
+      </div>
+      <div class="bgm-card">
+        <div><h3 style="font-size:0.9rem;">森の中の鳥居</h3><p style="font-size:0.75rem; color:var(--text-muted);">風と鈴の音</p></div>
+        <button class="cancel-btn" style="border-color:var(--primary); color:var(--primary);" onclick="selectTrack(1)">再生</button>
+      </div>
+      <div class="bgm-card">
+        <div><h3 style="font-size:0.9rem;">雨のプレリュード</h3><p style="font-size:0.75rem; color:var(--text-muted);">しとしと降る雨音</p></div>
+        <button class="cancel-btn" style="border-color:var(--primary); color:var(--primary);" onclick="selectTrack(2)">再生</button>
+      </div>
+    </section>
+
+  </div>
+
+  <aside class="sidebar-panel sidebar-right">
+    <div class="ranking-section">
+      <div class="sidebar-title">👀 VIEWS TOP 5</div>
+      <ol class="ranking-list" id="viewsRankingList"></ol>
+    </div>
+    <div class="ranking-section">
+      <div class="sidebar-title">♥ LIKES TOP 5</div>
+      <ol class="ranking-list" id="likesRankingList"></ol>
+    </div>
+  </aside>
+
+</main>
+
+<audio id="realBgmAudio" preload="metadata"></audio><div class="mini-player" id="miniPlayer">
+  <div class="player-title"><span>🎵</span> <span id="playerTrackTitle">BGM未再生</span></div>
+  <button class="player-btn" id="playerToggleBtn" onclick="toggleBGM()">再生</button>
+</div>
+
+<script>
+  let attachedBase64Image = "";
+  let currentAudioBase64 = "";
+  let currentAudioTitle = "";
+  let currentMapUrl = "";
+  let tempAvatarBase64 = "";
+  let searchQuery = "";
+
+  // GPSルート用の変数
+  let gpsCoordinates = [];
+  let watchId = null;
+  let isTrackingGps = false;
+  let gpsStartTime = null;
+  let gpsTimerInterval = null;
+  let attachedGpsData = null;
+
+  const sampleMapUrl = "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2915.2285810237095!2d141.3521303!3d43.0583486!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x5f0b298418512133%3A0xe54955c4723c3162!2sNakajima%20Park!5e0!3m2!1sen!2sjp!4v1710000000000!5m2!1sen!2sjp";
+
+  function getUserProfile() {
+    const saved = localStorage.getItem('walk_user_profile');
+    return saved ? JSON.parse(saved) : { name: "walker_user", avatar: "" };
+  }
+  function saveUserProfileData(profile) {
+    localStorage.setItem('walk_user_profile', JSON.stringify(profile));
+    updateHeaderUserProfile();
+  }
+
+  function updateHeaderUserProfile() {
+    const profile = getUserProfile();
+    document.getElementById('headerUserName').textContent = profile.name;
+    const avatarEl = document.getElementById('headerUserAvatar');
+    if (profile.avatar) {
+      avatarEl.innerHTML = `<img src="${profile.avatar}">`;
+    } else {
+      avatarEl.textContent = profile.name.charAt(0).toUpperCase();
+    }
+  }
+
+  const defaultPosts = [
+    {
+      id: 101,
+      author: "walker_ken",
+      authorAvatar: "",
+      title: "静かな川沿いの散策路",
+      datetime: "2026-03-30 08:30",
+      location: "緑道公園沿い",
+      duration: "45分 (約 2.8 km)",
+      mapUrl: sampleMapUrl,
+      routePoint: "朝の光が水面に反射してとてもきれいです。ベンチが多く休憩に最適。",
+      thoughts: "風が気持ちよく、静かな時間を過ごせました。鳥のさえずりが心地よかったです。",
+      imageUrl: "", audioUrl: "", audioTitle: "", gpsRoute: null,
+      likes: 12, views: 145, isLiked: false, isMine: false,
+      comments: ["写真や文章から静けさが伝わってきます。"]
+    }
+  ];
+
+  function getPosts() {
+    const saved = localStorage.getItem('walk_posts_v10');
+    return saved ? JSON.parse(saved) : defaultPosts;
+  }
+  function savePosts(posts) {
+    localStorage.setItem('walk_posts_v10', JSON.stringify(posts));
+    renderRankings();
+  }
+
+  function switchPage(pageName) {
+    document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+
+    const tabs = document.querySelectorAll('.nav-tab');
+    const tabMap = { 'timeline': 0, 'post': 1, 'gps': 2, 'record': 3, 'mylogs': 4, 'profile': 5, 'bgm': 6 };
+    
+    document.getElementById(`page-${pageName}`).classList.add('active');
+    if (tabs[tabMap[pageName]]) tabs[tabMap[pageName]].classList.add('active');
+
+    if (pageName === 'timeline') renderTimeline();
+    if (pageName === 'mylogs') renderMyLogs();
+    if (pageName === 'profile') initProfileForm();
+  }
+
+  function onSearchInput() {
+    searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+    switchPage('timeline');
+  }
+  function clearSearch() {
+    document.getElementById('searchInput').value = "";
+    searchQuery = "";
+    switchPage('timeline');
+  }
+
+  function renderRankings() {
+    const posts = getPosts();
+    const viewsSorted = [...posts].sort((a, b) => b.views - a.views).slice(0, 5);
+    document.getElementById('viewsRankingList').innerHTML = viewsSorted.map((p, idx) => `
+      <li class="ranking-item">
+        <span class="ranking-rank">${idx + 1}.</span>
+        <div><a class="ranking-link" onclick="scrollToPost(${p.id})">${escapeHtml(p.title)}</a><div class="ranking-meta">👀 ${p.views} views</div></div>
+      </li>
+    `).join('');
+
+    const likesSorted = [...posts].sort((a, b) => b.likes - a.likes).slice(0, 5);
+    document.getElementById('likesRankingList').innerHTML = likesSorted.map((p, idx) => `
+      <li class="ranking-item">
+        <span class="ranking-rank">${idx + 1}.</span>
+        <div><a class="ranking-link" onclick="scrollToPost(${p.id})">${escapeHtml(p.title)}</a><div class="ranking-meta">♥ ${p.likes} likes</div></div>
+      </li>
+    `).join('');
+  }
+
+  function scrollToPost(postId) {
+    switchPage('timeline');
+    setTimeout(() => {
+      const targetCard = document.getElementById(`post-card-${postId}`);
+      if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  /* --- GPSルートトラッキング機能 --- */
+  function toggleGpsTracking() {
+    if (isTrackingGps) {
+      stopGpsTracking();
+    } else {
+      startGpsTracking();
+    }
+  }
+
+  function startGpsTracking() {
+    if (!navigator.geolocation) {
+      alert("お使いのブラウザは位置情報に対応していません。");
+      return;
+    }
+
+    gpsCoordinates = [];
+    isTrackingGps = true;
+    gpsStartTime = Date.now();
+    document.getElementById('gpsStartBtn').textContent = "⏹ 記録ストップ";
+    document.getElementById('gpsStartBtn').style.background = "var(--danger-red)";
+    document.getElementById('gpsStatusText').textContent = "GPSで現在地を追跡中...";
+    document.getElementById('gpsResultArea').style.display = 'none';
+
+    // タイマー開始
+    gpsTimerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - gpsStartTime) / 1000);
+      const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+      const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+      const s = String(elapsed % 60).padStart(2, '0');
+      document.getElementById('gpsTimer').textContent = `${h}:${m}:${s}`;
+    }, 1000);
+
+    // 位置情報監視
+    watchId = navigator.geolocation.watchPosition(
+      position => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        gpsCoordinates.push({ lat, lng });
+        document.getElementById('gpsStatusText').textContent = `位置情報取得中... (記録ポイント数: ${gpsCoordinates.length}件)`;
+      },
+      error => {
+        alert("位置情報の取得に失敗しました: " + error.message);
+        stopGpsTracking();
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 }
+    );
+  }
+
+  function stopGpsTracking() {
+    if (!isTrackingGps) return;
+    navigator.geolocation.clearWatch(watchId);
+    clearInterval(gpsTimerInterval);
+    isTrackingGps = false;
+
+    document.getElementById('gpsStartBtn').textContent = "▶ 記録スタート";
+    document.getElementById('gpsStartBtn').style.background = "var(--primary)";
+    document.getElementById('gpsStatusText').textContent = "ルートの記録が完了しました！";
+
+    if (gpsCoordinates.length === 0) {
+      alert("有効な位置情報が取得できませんでした。屋外で再度お試しください。");
+      return;
+    }
+
+    // 始点と終点
+    const startPoint = gpsCoordinates[0];
+    const endPoint = gpsCoordinates[gpsCoordinates.length - 1];
+    
+    // Google Maps 経路検索URLの自動生成
+    const startStr = `${startPoint.lat},${startPoint.lng}`;
+    const endStr = `${endPoint.lat},${endPoint.lng}`;
+    const googleMapDirUrl = `https://www.google.com/maps/dir/?api=1&origin=${startStr}&destination=${endStr}&travelmode=walking`;
+
+    attachedGpsData = {
+      start: startStr,
+      end: endStr,
+      url: googleMapDirUrl,
+      count: gpsCoordinates.length
+    };
+
+    document.getElementById('gpsSummaryText').innerHTML = `
+      📍 <strong>始点</strong>: 緯度 ${startPoint.lat.toFixed(4)}, 経度 ${startPoint.lng.toFixed(4)}<br>
+      🏁 <strong>終点</strong>: 緯度 ${endPoint.lat.toFixed(4)}, 経度 ${endPoint.lng.toFixed(4)}<br>
+      📊 <strong>計測ポイント</strong>: ${gpsCoordinates.length}地点
+    `;
+    document.getElementById('gpsResultArea').style.display = 'block';
+  }
+
+  function attachGpsToPost() {
+    if (!attachedGpsData) return;
+    renderAttachedGpsStatus();
+    switchPage('post');
+  }
+
+  function cancelAttachedGps() {
+    attachedGpsData = null;
+    renderAttachedGpsStatus();
+  }
+
+  function renderAttachedGpsStatus() {
+    const container = document.getElementById('attachedGpsStatus');
+    if (attachedGpsData) {
+      container.innerHTML = `
+        <div class="attachment-card">
+          <div style="flex:1;">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary);">📍 GPSルート情報（始点～終点記録済み）</div>
+            <a href="${attachedGpsData.url}" target="_blank" style="font-size:0.75rem; color:var(--primary); text-decoration:underline;">Googleマップでルートを確認する</a>
+          </div>
+          <button type="button" class="cancel-btn" onclick="cancelAttachedGps()">✕ 削除</button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = '<p style="font-size:0.8rem; color:var(--text-muted);">ルート情報はありません。「📍 ルート記録」タブから歩いた軌跡を追加できます。</p>';
+    }
+  }
+
+  /* --- 投稿・その他機能 --- */
+  function initProfileForm() {
+    const profile = getUserProfile();
+    document.getElementById('profileNameInput').value = profile.name;
+    tempAvatarBase64 = profile.avatar;
+    renderProfileAvatarPreview();
+  }
+  function previewProfileAvatar(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => { tempAvatarBase64 = e.target.result; renderProfileAvatarPreview(); };
+      reader.readAsDataURL(file);
+    }
+  }
+  function removeProfileAvatar() {
+    tempAvatarBase64 = "";
+    document.getElementById('profileAvatarInput').value = "";
+    renderProfileAvatarPreview();
+  }
+  function renderProfileAvatarPreview() {
+    const previewEl = document.getElementById('profileAvatarPreview');
+    const removeBtn = document.getElementById('removeAvatarBtn');
+    const nameVal = document.getElementById('profileNameInput').value || "U";
+    if (tempAvatarBase64) {
+      previewEl.innerHTML = `<img src="${tempAvatarBase64}">`;
+      removeBtn.style.display = 'inline-flex';
+    } else {
+      previewEl.innerHTML = nameVal.charAt(0).toUpperCase();
+      removeBtn.style.display = 'none';
+    }
+  }
+  document.getElementById('profileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const newName = document.getElementById('profileNameInput').value.trim();
+    if (!newName) return;
+    saveUserProfileData({ name: newName, avatar: tempAvatarBase64 });
+    alert("プロフィールを更新しました");
+    switchPage('timeline');
+  });
+
+  function extractIframeSrc(inputStr) {
+    if (!inputStr) return '';
+    const match = inputStr.match(/src=["']([^"']+)["']/);
+    if (match && match[1]) return match[1];
+    if (inputStr.startsWith('http://') || inputStr.startsWith('https://')) return inputStr;
+    return '';
+  }
+  function handleMapInput() {
+    const val = document.getElementById('mapInput').value;
+    const url = extractIframeSrc(val);
+    const container = document.getElementById('formMapContainer');
+    const previewArea = document.getElementById('mapPreviewArea');
+    if (url) {
+      currentMapUrl = url;
+      container.innerHTML = `<iframe src="${url}" loading="lazy"></iframe>`;
+      previewArea.style.display = 'block';
+    } else {
+      currentMapUrl = '';
+      container.innerHTML = '';
+      previewArea.style.display = 'none';
+    }
+  }
+  function cancelMap() {
+    currentMapUrl = '';
+    document.getElementById('mapInput').value = '';
+    document.getElementById('formMapContainer').innerHTML = '';
+    document.getElementById('mapPreviewArea').style.display = 'none';
+  }
+
+  function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = e => { 
+        attachedBase64Image = e.target.result; 
+        document.getElementById('imagePreview').src = attachedBase64Image; 
+        document.getElementById('imagePreviewContainer').style.display = 'block'; 
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+  function cancelImage() {
+    attachedBase64Image = "";
+    document.getElementById('imageInput').value = "";
+    document.getElementById('imagePreview').src = "";
+    document.getElementById('imagePreviewContainer').style.display = 'none';
+  }
+
+  // 録音機能
+  let mediaRecorder = null, audioChunks = [], isRecording = false, recordTimerInterval = null, recordedBlobBase64 = "";
+  async function toggleRecording() { if (isRecording) stopRecording(); else startRecording(); }
+  async function startRecording() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = () => {
+          recordedBlobBase64 = reader.result;
+          document.getElementById('recordedAudioPlayer').src = recordedBlobBase64;
+          document.getElementById('recordPreviewArea').style.display = 'block';
+        };
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      document.getElementById('recButton').textContent = "⏹ 録音停止";
+      document.getElementById('recStatusText').textContent = "録音中... (最大10秒)";
+      const startTime = Date.now();
+      recordTimerInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        document.getElementById('recTimer').textContent = `00:${elapsed < 10 ? '0' : ''}${elapsed.toFixed(1)}`;
+        if (elapsed >= 10.0) { stopRecording(); }
+      }, 100);
+    } catch (err) { alert("マイクの使用許可が必要です。"); }
+  }
+  function stopRecording() {
+    if (!isRecording) return;
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(track => track.stop());
+    isRecording = false;
+    clearInterval(recordTimerInterval);
+    document.getElementById('recButton').textContent = "🎙 録音スタート";
+    document.getElementById('recStatusText').textContent = "録音が完了しました。";
+  }
+  function cancelRecording() {
+    recordedBlobBase64 = "";
+    document.getElementById('recordedAudioPlayer').src = "";
+    document.getElementById('recAudioTitle').value = "";
+    document.getElementById('recordPreviewArea').style.display = 'none';
+    document.getElementById('recTimer').textContent = "00:00.0";
+    document.getElementById('recStatusText').textContent = "ボタンを押すと録音が始まります";
+  }
+  function attachAudioToPost() {
+    if (!recordedBlobBase64) return;
+    currentAudioBase64 = recordedBlobBase64;
+    currentAudioTitle = document.getElementById('recAudioTitle').value.trim() || "環境音";
+    renderAttachedAudioStatus();
+    switchPage('post');
+  }
+  function cancelAttachedAudio() {
+    currentAudioBase64 = "";
+    currentAudioTitle = "";
+    renderAttachedAudioStatus();
+  }
+  function renderAttachedAudioStatus() {
+    const container = document.getElementById('attachedAudioStatus');
+    if (currentAudioBase64) {
+      container.innerHTML = `
+        <div class="attachment-card">
+          <div style="flex:1;">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary);">🎙 ${escapeHtml(currentAudioTitle)}</div>
+            <audio src="${currentAudioBase64}" controls style="height:28px; width:100%; margin-top:4px;"></audio>
+          </div>
+          <button type="button" class="cancel-btn" onclick="cancelAttachedAudio()">✕ 音声を削除</button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = '<p style="font-size:0.8rem; color:var(--text-muted);">音声はありません。「🎙 録音」タブから環境音を追加できます。</p>';
+    }
+  }
+
+  function createPostCardHTML(post, isMyLogs = false) {
+    if (!isMyLogs) post.views = (post.views || 0) + 1;
+    const commentsList = post.comments || [];
+    const authorName = post.author || "walker_user";
+    const avatarContent = post.authorAvatar ? `<img src="${post.authorAvatar}">` : authorName.charAt(0).toUpperCase();
+
+    return `
+      <article class="card" id="post-card-${post.id}">
+        <div class="user-profile">
+          <div class="user-avatar">${avatarContent}</div>
+          <div class="user-meta"><span class="user-name">@${escapeHtml(authorName)}</span><span class="post-time">${escapeHtml(post.datetime)}</span></div>
+        </div>
+        <div class="post-header"><h2 class="post-title">${escapeHtml(post.title)}</h2><span class="views-badge">👀 ${post.views}</span></div>
+        
+        <div class="info-grid">
+          <div class="info-item"><span class="label">日時</span><span class="value">${escapeHtml(post.datetime)}</span></div>
+          <div class="info-item"><span class="label">場所</span><span class="value">${escapeHtml(post.location)}</span></div>
+          <div class="info-item"><span class="label">時間 / 距離</span><span class="value">${escapeHtml(post.duration)}</span></div>
+        </div>
+
+        ${post.gpsRoute ? `
+          <div style="background:var(--info-bg); border-radius:8px; padding:10px 14px; margin-bottom:14px;">
+            <div style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-bottom:4px;">📍 GPS記録ルート（始点・終点）</div>
+            <a href="${post.gpsRoute.url}" target="_blank" class="submit-btn" style="display:inline-block; text-align:center; text-decoration:none; padding:6px 12px; font-size:0.8rem; width:auto;">Googleマップで実際のルートを開く</a>
+          </div>
+        ` : ''}
+
+        ${post.mapUrl ? `<div class="map-container"><iframe src="${post.mapUrl}" loading="lazy"></iframe></div>` : ''}
+
+        ${post.audioUrl ? `
+          <div style="background:var(--info-bg); border-radius:8px; padding:10px 12px; margin-bottom:12px;">
+            <div style="font-size:0.78rem; font-weight:700; color:var(--primary); margin-bottom:2px;">🎙 ${escapeHtml(post.audioTitle || '環境音')}</div>
+            <audio src="${post.audioUrl}" controls style="width:100%; height:30px;"></audio>
+          </div>
+        ` : ''}
+
+        ${post.imageUrl ? `<img src="${post.imageUrl}" class="post-image">` : ''}
+        ${post.routePoint ? `<div class="section-title">おすすめポイント</div><div class="section-body">${escapeHtml(post.routePoint)}</div>` : ''}
+        ${post.thoughts ? `<div class="section-title">感想</div><div class="section-body">${escapeHtml(post.thoughts)}</div>` : ''}
+
+        <div>
+          <button class="like-btn ${post.isLiked ? 'liked' : ''}" onclick="toggleLike(${post.id}, ${isMyLogs})">
+            <span>${post.isLiked ? '♥' : '♡'}</span> LIKE ${post.likes}
+          </button>
+        </div>
+
+        <div class="comment-section">
+          <div class="comment-header">コメント (${commentsList.length})</div>
+          <ul class="comment-list">
+            ${commentsList.map(c => `<li class="comment-item"><span>・</span><div>${escapeHtml(c)}</div></li>`).join('')}
+          </ul>
+          <form class="comment-form" onsubmit="addComment(event, ${post.id}, ${isMyLogs})">
+            <input type="text" class="comment-input" placeholder="あたたかいコメントを残す..." required>
+            <button type="submit" class="comment-submit">送信</button>
+          </form>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderTimeline() {
+    let posts = getPosts();
+    if (searchQuery) {
+      posts = posts.filter(p => 
+        (p.title && p.title.toLowerCase().includes(searchQuery)) ||
+        (p.location && p.location.toLowerCase().includes(searchQuery)) ||
+        (p.routePoint && p.routePoint.toLowerCase().includes(searchQuery)) ||
+        (p.thoughts && p.thoughts.toLowerCase().includes(searchQuery)) ||
+        (p.author && p.author.toLowerCase().includes(searchQuery))
+      );
+    }
+    const container = document.getElementById('timeline-container');
+    if (posts.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted); font-size:0.85rem;">一致する投稿が見つかりませんでした。</div>`;
+    } else {
+      container.innerHTML = posts.map(p => createPostCardHTML(p, false)).join('');
+    }
+    savePosts(getPosts());
+  }
+
+  function renderMyLogs() {
+    const posts = getPosts();
+    const myPosts = posts.filter(p => p.isMine);
+    let totalViews = 0, totalLikes = 0;
+    myPosts.forEach(p => { totalViews += p.views; totalLikes += p.likes; });
+
+    document.getElementById('total-posts-count').textContent = myPosts.length;
+    document.getElementById('total-views-count').textContent = totalViews;
+    document.getElementById('total-likes-count').textContent = totalLikes;
+    document.getElementById('mylogs-container').innerHTML = myPosts.map(p => createPostCardHTML(p, true)).join('');
+  }
+
+  document.getElementById('walkForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const profile = getUserProfile();
+    const durVal = document.getElementById('durationValue').value;
+    const durUnit = document.getElementById('durationUnit').value;
+    const distVal = document.getElementById('distanceValue').value;
+    const distUnit = document.getElementById('distanceUnit').value;
+    const formattedDuration = `${durVal}${durUnit} (約 ${distVal} ${distUnit})`;
+
+    const posts = getPosts();
+    const newPost = {
+      id: Date.now(),
+      author: profile.name,
+      authorAvatar: profile.avatar,
+      title: document.getElementById('title').value,
+      datetime: document.getElementById('datetime').value.replace('T', ' '),
+      location: document.getElementById('location').value,
+      duration: formattedDuration,
+      mapUrl: currentMapUrl,
+      gpsRoute: attachedGpsData,
+      routePoint: document.getElementById('routePoint').value,
+      thoughts: document.getElementById('thoughts').value,
+      imageUrl: attachedBase64Image,
+      audioUrl: currentAudioBase64,
+      audioTitle: currentAudioTitle,
+      likes: 0, views: 0, isLiked: false, isMine: true,
+      comments: []
+    };
+
+    posts.unshift(newPost);
+    savePosts(posts);
+
+    this.reset();
+    cancelImage();
+    cancelAttachedAudio();
+    cancelMap();
+    cancelAttachedGps();
+    switchPage('timeline');
+  });
+
+  function addComment(e, postId, isMyLogs) {
+    e.preventDefault();
+    const input = e.target.querySelector('.comment-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const posts = getPosts();
+    const post = posts.find(p => p.id === postId);
+    if (post) {
+      if (!post.comments) post.comments = [];
+      post.comments.push(text);
+      savePosts(posts);
+      isMyLogs ? renderMyLogs() : renderTimeline();
+    }
+  }
+
+  function toggleLike(id, isMyLogs) {
+    const posts = getPosts();
+    const post = posts.find(p => p.id === id);
+    if (post) {
+      post.isLiked = !post.isLiked;
+      post.likes += post.isLiked ? 1 : -1;
+      savePosts(posts);
+      isMyLogs ? renderMyLogs() : renderTimeline();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // BGM (Web Audio API)
+  let audioCtx = null, isPlaying = false, currentTrack = null, bgmInterval = null;
+  function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
+  function selectTrack(idx) { currentTrack = idx; startBGM(); }
+    const realTracks = [
+      { title: "水に沈むピアノ", file: "mizunishizumupiano (1).mp3" },
+      { title: "森の中の鳥居", file: "morinonakanotorii (1).mp3" },
+      { title: "雨のプレリュード", file: "amenoprelude (1).mp3" }
+    ];
+    const realBgmAudio = document.getElementById('realBgmAudio');
+    function toggleBGM() { realBgmAudio.paused ? startBGM() : stopBGM(); }
+    function startBGM() {
+      const idx = currentTrack == null ? 0 : currentTrack;
+      const track = realTracks[idx];
+      if (!realBgmAudio.src || !decodeURIComponent(realBgmAudio.src).endsWith(track.file)) realBgmAudio.src = track.file;
+      realBgmAudio.play().then(() => {
+        isPlaying = true;
+        document.getElementById('playerToggleBtn').textContent = "停止";
+        document.getElementById('playerTrackTitle').textContent = track.title;
+      }).catch(() => alert("MP3ファイルをHTMLと同じフォルダーに置いてください。"));
+    }
+    function stopBGM() { realBgmAudio.pause(); isPlaying = false; document.getElementById('playerToggleBtn').textContent = "再生"; }
+    realBgmAudio.addEventListener('ended', () => { isPlaying = false; document.getElementById('playerToggleBtn').textContent = "再生"; });
+    const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('datetime').value = now.toISOString().slice(0,16);
+  updateHeaderUserProfile();
+  renderRankings();
+  renderTimeline();
+</script>
+<script>
+(function(){
+const route=[['群馬県',0],['長野県',127],['新潟県',360],['富山県',575],['石川県',760],['福井県',910],['京都府',1160],['兵庫県',1390],['鳥取県',1600],['島根県',1850],['山口県',2220],['福岡県',2410],['熊本県',2650],['鹿児島県',2980],['宮崎県',3240],['大分県',3460],['愛媛県',3720],['高知県',3960],['徳島県',4180],['香川県',4300],['岡山県',4470],['広島県',4700],['和歌山県',5050],['三重県',5290],['愛知県',5480],['静岡県',5730],['神奈川県',5980],['東京都',6040],['千葉県',6200],['茨城県',6400],['福島県',6670],['宮城県',6870],['岩手県',7140],['青森県',7500],['北海道',7900],['秋田県',8900],['山形県',9130],['栃木県',9450],['埼玉県',9600],['山梨県',9770],['岐阜県',10020],['滋賀県',10240],['奈良県',10420],['大阪府',10520],['群馬県・ゴール',11609]];
+function km(p){const m=String(p.duration||'').match(/約\s*([0-9.]+)\s*(km|m)/i);return m?Number(m[1])*(m[2].toLowerCase()==='m'?.001:1):0}
+function date(p){const d=new Date(String(p.datetime||'').replace(' ','T'));return isNaN(d)?null:d} function same(a,b){return a&&a.toDateString()===b.toDateString()}
+function weekStart(){const d=new Date(),n=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d}
+const css=document.createElement('style');css.textContent='.journey{background:linear-gradient(135deg,#173f35,#43806f);color:#fff;border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 12px 30px #173f3533}.journey h2{font-size:1.3rem}.jstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.jstat{background:#ffffff1f;padding:9px;border-radius:11px}.jstat small{display:block;font-size:.68rem;opacity:.8}.jbar{height:10px;background:#ffffff2b;border-radius:8px;margin:12px 0 6px;overflow:hidden}.jbar i{display:block;height:100%;background:#e2f5b5}.coachgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}.coach{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:15px}.coach h3{font-size:.82rem;color:var(--primary)}.coach strong{display:block;margin:4px 0}.goalbar{height:8px;background:#dfeae6;border-radius:8px;overflow:hidden}.goalbar i{display:block;height:100%;background:#4f8d7c}@media(max-width:600px){.jstats{grid-template-columns:1fr 1fr}.coachgrid{grid-template-columns:1fr}.journey{padding:16px}}';document.head.appendChild(css);
+const host=document.getElementById('timeline-container');const wrap=document.createElement('div');wrap.id='journeyDashboard';host.parentNode.insertBefore(wrap,host);
+const nameInput=document.getElementById('profileNameInput');if(nameInput&&!document.getElementById('weeklyGoal')){const g=document.createElement('div');g.className='form-group';g.innerHTML='<label>一週間に歩く距離の目標（km）</label><input type="number" id="weeklyGoal" min="0.1" step="0.1" value="'+(localStorage.getItem('walk_weekly_goal')||20)+'">';nameInput.closest('.form-group').after(g);document.getElementById('profileForm').addEventListener('submit',()=>localStorage.setItem('walk_weekly_goal',document.getElementById('weeklyGoal').value||20));}
+function render(){const posts=(typeof getPosts==='function'?getPosts():[]).filter(p=>p.isMine),total=posts.reduce((a,p)=>a+km(p),0),now=new Date(),today=posts.filter(p=>same(date(p),now)).reduce((a,p)=>a+km(p),0),ws=weekStart(),weekly=posts.filter(p=>date(p)&&date(p)>=ws).reduce((a,p)=>a+km(p),0),goal=Number(localStorage.getItem('walk_weekly_goal')||20);let i=0;route.forEach((r,n)=>{if(total>=r[1])i=n});const cur=route[i],next=route[Math.min(i+1,route.length-1)],remain=Math.max(0,next[1]-total),pct=Math.min(100,total/11609*100),left=Math.max(0,goal-weekly),prev=Number(localStorage.getItem('walk_journey_pref')||0);let praise=i>prev?'🎉 '+cur[0]+'に到着！すごいです。散歩の積み重ねが新しい県まで連れてきてくれました！':total?'あなたの散歩は、もう'+total.toFixed(1)+'kmの旅になりました。':'群馬から旅が始まります。最初の一歩を記録しましょう！';localStorage.setItem('walk_journey_pref',i);const coach=today===0?'今日はまだ歩いてないですね。景色をひとつ見つけに、少し歩きましょう！':today<3?'今日は'+today.toFixed(1)+'km。いいスタートです！':'今日は'+today.toFixed(1)+'km歩きました。よく頑張りました！';wrap.innerHTML='<div class="journey"><small>GUNMA START · WALK AROUND JAPAN</small><h2>群馬から、散歩で日本一周！</h2><p>'+praise+'</p><div class="jstats"><div class="jstat"><small>累計距離</small><b>'+total.toFixed(1)+' km</b></div><div class="jstat"><small>現在の県</small><b>'+cur[0]+'</b></div><div class="jstat"><small>次の県まで</small><b>'+(remain<1?Math.round(remain*1000)+' m':remain.toFixed(1)+' km')+'</b></div><div class="jstat"><small>日本一周</small><b>'+pct.toFixed(2)+'%</b></div></div><div class="jbar"><i style="width:'+Math.max(.5,pct)+'%"></i></div><small>次は'+next[0]+' · ゴールまで '+Math.max(0,11609-total).toFixed(1)+' km</small></div><div class="coachgrid"><div class="coach"><h3>今日の散歩コーチ</h3><strong>'+coach+'</strong></div><div class="coach"><h3>今週の目標</h3><strong>'+(left===0?'目標達成！':('目標まであと '+(left<1?Math.round(left*1000)+'m':left.toFixed(1)+'km')))+'</strong><div class="goalbar"><i style="width:'+Math.min(100,weekly/goal*100)+'%"></i></div><small>今週 '+weekly.toFixed(1)+'km / '+goal.toFixed(1)+'km</small></div></div>'}
+const old=window.renderTimeline;window.renderTimeline=function(){old();render()};render();
+})();
+</script>
+<script>
+(function(){
+  const gunmaStops=[
+    {name:'高崎駅周辺',km:0,icon:'🚉'},
+    {name:'富岡製糸場周辺',km:16.2,icon:'🏭'},
+    {name:'渋川市街',km:48.5,icon:'🏘️'},
+    {name:'伊香保・水沢うどん街道',km:56.5,icon:'🍜'},
+    {name:'四万温泉',km:85.1,icon:'🏞️'},
+    {name:'長野原・草津入口',km:115.2,icon:'⛰️'},
+    {name:'草津温泉・湯畑',km:127,icon:'♨️'}
+  ];
+  const commentPatterns=[
+    '素敵な散歩ですね！景色を想像しながら読みました。',
+    'このルート、歩いてみたくなりました。',
+    'いい気分転換になりそうですね！',
+    '写真や文章から空気感が伝わってきます。',
+    '今日も散歩お疲れさまでした！',
+    'この場所、季節を変えて歩くのも楽しそうです。',
+    '無理のないペースで続けているのが素敵です。',
+    'おすすめポイントが分かりやすくて助かります！',
+    '静かな時間を過ごせそうなコースですね。',
+    '次の散歩記録も楽しみにしています！'
+  ];
+  const q=s=>document.querySelector(s);
+  function postKm(p){const m=String(p.duration||'').match(/約\s*([0-9.]+)\s*(km|m)/i);return m?Number(m[1])*(m[2].toLowerCase()==='m'?.001:1):0}
+  function pdate(p){const d=new Date(String(p.datetime||'').replace(' ','T'));return isNaN(d)?null:d}
+  function sameDay(a,b){return a&&a.toDateString()===b.toDateString()}
+  function weekStart(){const d=new Date(),n=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d}
+  function renderGunma(){
+    const host=q('#journeyDashboard'); if(!host||typeof getPosts!=='function')return;
+    const posts=getPosts().filter(p=>p.isMine), total=posts.reduce((a,p)=>a+postKm(p),0), lap=Math.floor(total/127), lapKm=total%127;
+    let idx=0;gunmaStops.forEach((s,i)=>{if(lapKm>=s.km)idx=i});
+    const cur=gunmaStops[idx],next=gunmaStops[Math.min(idx+1,gunmaStops.length-1)],remain=idx===gunmaStops.length-1?Math.max(0,127-lapKm):Math.max(0,next.km-lapKm),pct=Math.min(100,lapKm/127*100);
+    const today=new Date(),todayKm=posts.filter(p=>sameDay(pdate(p),today)).reduce((a,p)=>a+postKm(p),0),ws=weekStart(),weekKm=posts.filter(p=>pdate(p)&&pdate(p)>=ws).reduce((a,p)=>a+postKm(p),0),goal=Number(localStorage.getItem('walk_weekly_goal')||20),left=Math.max(0,goal-weekKm);
+    const prev=Number(localStorage.getItem('gunma_stop_index')||0);let praise=lapKm===0&&lap===0?'高崎から群馬一周が始まります。最初の一歩を記録しましょう！':`${cur.icon} ${cur.name}まで来ました。累計${total.toFixed(1)}km、いい旅になっています！`;
+    if(idx>prev)praise=`🎉 ${cur.name}に到着！すごいです。散歩の積み重ねで、群馬の新しい景色に出会えました！`;
+    if(lap>0&&Number(localStorage.getItem('gunma_lap')||0)<lap)praise=`🏆 群馬一周達成！ ${lap}周目のゴールです。本当におめでとうございます！`;
+    localStorage.setItem('gunma_stop_index',idx);localStorage.setItem('gunma_lap',lap);
+    let coach=todayKm===0?'今日はまだ歩いてないですね。近所の小さな発見を探しに、少し歩きましょう！':todayKm<3?`今日は${todayKm.toFixed(1)}km。いいスタートです！`:`今日は${todayKm.toFixed(1)}km歩きました。よく頑張りました！`;
+    host.innerHTML=`<div class="journey"><small>GUNMA WALKING TOUR · TEST MODE</small><h2>散歩で群馬一周！</h2><p>${praise}</p><div class="jstats"><div class="jstat"><small>累計距離</small><b>${total.toFixed(1)} km</b></div><div class="jstat"><small>現在地</small><b>${cur.name}</b></div><div class="jstat"><small>${idx===gunmaStops.length-1?'一周まで':'次の場所まで'}</small><b>${remain<1?Math.round(remain*1000)+' m':remain.toFixed(1)+' km'}</b></div><div class="jstat"><small>群馬一周</small><b>${pct.toFixed(1)}%</b></div></div><div class="jbar"><i style="width:${Math.max(.5,pct)}%"></i></div><small>${next.icon} 次は${next.name} · 一周127km${lap?` · ${lap}周達成済み`:''}</small></div><div class="coachgrid"><div class="coach"><h3>今日の散歩コーチ</h3><strong>${coach}</strong></div><div class="coach"><h3>今週の目標</h3><strong>${left===0?'目標達成！':`目標まであと ${left<1?Math.round(left*1000)+'m':left.toFixed(1)+'km'}`}</strong><div class="goalbar"><i style="width:${Math.min(100,weekKm/goal*100)}%"></i></div><small>今週 ${weekKm.toFixed(1)}km / ${goal.toFixed(1)}km</small></div></div>`;
+  }
+  function randomFrom(a){return a[Math.floor(Math.random()*a.length)]}
+  function simulateEngagement(){
+    if(typeof getPosts!=='function'||typeof savePosts!=='function')return;
+    const posts=getPosts();let changed=false,now=Date.now();
+    posts.forEach(p=>{
+      if(!p.isMine)return;
+      const created=Number(p.id)||now,age=now-created;
+      let stage=Number(p.simStage||0),target=age>=90000?3:age>=45000?2:age>=15000?1:0;
+      while(stage<target){
+        stage++;p.views=(p.views||0)+(2+Math.floor(Math.random()*6));
+        p.likes=(p.likes||0)+(Math.random()<.78?1+Math.floor(Math.random()*2):0);
+        p.comments=p.comments||[];
+        if(Math.random()<.72){const available=commentPatterns.filter(c=>!p.comments.includes(c));if(available.length)p.comments.push(randomFrom(available));}
+        p.simStage=stage;changed=true;
+      }
+    });
+    if(changed){savePosts(posts);if(typeof renderTimeline==='function'&&q('#page-timeline')?.classList.contains('active'))renderTimeline();if(typeof renderMyLogs==='function'&&q('#page-mylogs')?.classList.contains('active'))renderMyLogs();}
+  }
+  const prior=window.renderTimeline;window.renderTimeline=function(){prior();renderGunma()};
+  renderGunma();simulateEngagement();setInterval(simulateEngagement,5000);
+  const title=q('#journeyTitle');if(title)title.textContent='散歩で群馬一周！';
+})();
+</script>
+<style>
+.delete-post-btn{background:#fff;border:1px solid #d9534f;color:#d9534f;padding:5px 12px;border-radius:16px;font-size:.78rem;font-weight:700;cursor:pointer;margin-left:7px}.delete-post-btn:hover{background:#fff3f2}.onboarding-overlay{position:fixed;inset:0;background:rgba(16,35,30,.66);backdrop-filter:blur(7px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}.onboarding-overlay.hidden{display:none}.onboarding-card{width:min(560px,100%);background:#fff;border-radius:24px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.28);color:#232d2b}.onboarding-step{font-size:.72rem;font-weight:800;letter-spacing:.08em;color:#627571}.onboarding-card h2{color:#2d5248;font-size:1.45rem;margin:5px 0 8px}.onboarding-card p{font-size:.9rem;color:#4b5e59}.tour-visual{background:linear-gradient(135deg,#edf5f2,#f8faf9);border:1px solid #dce8e4;border-radius:16px;padding:18px;margin:17px 0;min-height:145px}.tour-icon{font-size:2rem}.tour-list{margin:8px 0 0 18px;font-size:.86rem}.tour-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}.tour-actions-right{display:flex;gap:8px}.tour-btn{border:1px solid #dce6e3;background:#fff;color:#2d5248;border-radius:18px;padding:7px 15px;font-weight:700;cursor:pointer}.tour-btn.primary{background:#2d5248;color:#fff;border-color:#2d5248}.tour-dots{display:flex;gap:5px}.tour-dot{width:7px;height:7px;border-radius:50%;background:#c9d8d3}.tour-dot.active{background:#2d5248}.welcome-form label{display:block;font-size:.78rem;font-weight:700;color:#627571;margin:8px 0 4px}.welcome-form input{width:100%;padding:9px 12px;border:1px solid #d7e3df;border-radius:8px}.demo-disclosure{font-size:.72rem!important;color:#788b86!important;margin-top:8px}@media(max-width:600px){.onboarding-card{padding:20px;border-radius:20px}.tour-actions{align-items:flex-end}.tour-btn{padding:7px 11px}.delete-post-btn{margin:7px 0 0}}
+</style>
+<div class="onboarding-overlay hidden" id="onboardingOverlay" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="onboarding-card">
+    <div class="onboarding-step" id="tourStep"></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText"></p>
+    <div class="tour-visual" id="tourVisual"></div>
+    <div class="tour-actions"><button type="button" class="tour-btn" id="tourSkip">中断する</button><div class="tour-dots" id="tourDots"></div><div class="tour-actions-right"><button type="button" class="tour-btn" id="tourBack">戻る</button><button type="button" class="tour-btn primary" id="tourNext">次へ</button></div></div>
+  </div>
+</div>
+<script>
+(function(){
+ const q=s=>document.querySelector(s);
+ const freshKey='walk_shared_profile_v1',tourKey='walk_intro_complete_v1';
+ const steps=[
+  {title:'Let’s head out! へようこそ',text:'これは、散歩の記録を楽しく共有するSNSの試作版です。まずは、どんなサービスを目指しているかをご案内します。',visual:'<div class="tour-icon">🚶‍♀️🌿</div><strong>散歩が、小さな旅になるSNS</strong><ul class="tour-list"><li>歩いた距離や景色を投稿</li><li>みんなの散歩から新しい場所を発見</li><li>群馬一周の進捗で継続を楽しく</li></ul>'},
+  {title:'散歩を投稿して共有',text:'日時、場所、距離、おすすめポイント、写真、環境音、GPSルートをひとつの散歩記録として残せます。',visual:'<div class="tour-icon">📍📷🎙️</div><strong>思い出をまとめて記録</strong><p>投稿後は、閲覧数、ハート、コメントで反応を確認できます。</p><p class="demo-disclosure">※試作版では体験を分かりやすくするため、投稿後にデモ用リアクションが少し追加されます。</p>'},
+  {title:'散歩で群馬一周！',text:'投稿した距離を合計し、高崎から草津まで群馬のスポットを進みます。次の場所までの距離や、今日・今週の目標も表示します。',visual:'<div class="tour-icon">🚉 ➜ 🏭 ➜ 🍜 ➜ ♨️</div><strong>一周127kmの散歩旅</strong><p>自分のペースで進み、到着するたびにお祝いします。</p>'},
+  {title:'あなたのプロフィールを設定',text:'共有先ごとに、使用者が自分の名前と週間目標を設定できます。設定はこの端末のブラウザー内に保存されます。',visual:'<div class="welcome-form"><label for="welcomeName">ユーザー名</label><input id="welcomeName" maxlength="30" placeholder="例：散歩好きのケン"><label for="welcomeGoal">一週間の目標距離（km）</label><input id="welcomeGoal" type="number" min="0.1" step="0.1" value="20"></div>'}
+ ];
+ let at=0;
+ function show(){const s=steps[at];q('#tourStep').textContent=`チュートリアル ${at+1} / ${steps.length}`;q('#tourTitle').textContent=s.title;q('#tourText').textContent=s.text;q('#tourVisual').innerHTML=s.visual;q('#tourBack').style.visibility=at?'visible':'hidden';q('#tourNext').textContent=at===steps.length-1?'設定して始める':'次へ';q('#tourDots').innerHTML=steps.map((_,i)=>`<i class="tour-dot ${i===at?'active':''}"></i>`).join('')}
+ function start(){q('#onboardingOverlay').classList.remove('hidden');show()}
+ function finish(skip){if(!skip&&at===steps.length-1){const name=(q('#welcomeName').value||'').trim();if(!name){q('#welcomeName').focus();return}const goal=Math.max(.1,Number(q('#welcomeGoal').value)||20);localStorage.setItem('walk_user_profile',JSON.stringify({name,avatar:''}));localStorage.setItem('walk_weekly_goal',String(goal));localStorage.setItem(freshKey,'1');if(typeof updateHeaderUserProfile==='function')updateHeaderUserProfile();}
+  localStorage.setItem(tourKey,'1');q('#onboardingOverlay').classList.add('hidden');if(!skip&&typeof switchPage==='function')switchPage('timeline');}
+ q('#tourNext').onclick=()=>{if(at<steps.length-1){at++;show()}else finish(false)};q('#tourBack').onclick=()=>{if(at){at--;show()}};q('#tourSkip').onclick=()=>finish(true);
+ // New shared build: remove inherited/default profile once, then let each viewer set their own.
+ if(!localStorage.getItem(freshKey)){localStorage.removeItem('walk_user_profile');localStorage.removeItem('walk_user_profile_rebuilt_v1');}
+ if(!localStorage.getItem(tourKey))start();
+ function addDeleteButtons(){if(typeof getPosts!=='function')return;document.querySelectorAll('article.card[id^="post-card-"]').forEach(card=>{const id=Number(card.id.replace('post-card-','')),p=getPosts().find(x=>x.id===id);if(!p||!p.isMine||card.querySelector('.delete-post-btn'))return;const like=card.querySelector('.like-btn');if(!like)return;const b=document.createElement('button');b.type='button';b.className='delete-post-btn';b.textContent='投稿を削除';b.onclick=()=>{if(!confirm('この投稿を削除しますか？この操作は元に戻せません。'))return;const posts=getPosts().filter(x=>x.id!==id);savePosts(posts);if(typeof renderTimeline==='function')renderTimeline();if(typeof renderMyLogs==='function'&&q('#page-mylogs')?.classList.contains('active'))renderMyLogs();};like.after(b)});}
+ const observer=new MutationObserver(addDeleteButtons);observer.observe(document.body,{subtree:true,childList:true});addDeleteButtons();
+})();
+</script>
+<style>
+#onboardingOverlay{display:none!important}.survey-banner{position:fixed;top:0;left:0;right:0;z-index:1200;background:#f4d875;color:#23352f;min-height:34px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;font-size:.78rem;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.1)}.survey-banner a{color:#173f35;text-decoration:underline;font-weight:800}.survey-banner button{border:0;background:#244f43;color:#fff;border-radius:14px;padding:3px 10px;font-weight:700;cursor:pointer}header{top:34px!important}body{padding-top:149px!important}.experience-guide{position:fixed;right:18px;bottom:72px;width:min(380px,calc(100% - 24px));z-index:1100;background:rgba(255,255,255,.97);border:1px solid #d5e4df;border-radius:20px;padding:17px;box-shadow:0 18px 55px rgba(17,52,43,.26);backdrop-filter:blur(12px)}.experience-guide.hidden{display:none}.eg-step{font-size:.68rem;color:#6b7e79;font-weight:800;letter-spacing:.08em}.experience-guide h3{color:#2d5248;font-size:1.04rem;margin:3px 0 5px}.experience-guide p{font-size:.82rem;color:#445650}.eg-tip{background:#edf5f2;border-radius:10px;padding:9px;margin:9px 0;font-size:.77rem}.eg-actions{display:flex;justify-content:space-between;gap:7px;margin-top:11px}.eg-actions div{display:flex;gap:7px}.eg-btn{border:1px solid #d7e3df;background:#fff;color:#2d5248;border-radius:17px;padding:6px 12px;font-weight:700;font-size:.78rem;cursor:pointer}.eg-btn.primary{background:#2d5248;color:#fff}.eg-btn:disabled{opacity:.42;cursor:not-allowed}.eg-status{font-size:.72rem;color:#6b7e79;margin-top:7px}.tour-highlight{outline:4px solid rgba(244,216,117,.85)!important;outline-offset:3px;box-shadow:0 0 0 8px rgba(244,216,117,.18)!important}.experience-launch{position:fixed;right:16px;top:42px;z-index:1250;border:1px solid #d4e1dd;background:#fff;color:#2d5248;border-radius:16px;padding:4px 11px;font-size:.72rem;font-weight:800;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.08)}@media(max-width:600px){.survey-banner{justify-content:flex-start;padding-right:82px;font-size:.7rem}.survey-banner span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.survey-banner button{position:absolute;right:7px}.experience-launch{top:39px;right:8px}.experience-guide{right:12px;bottom:62px;padding:14px}.eg-actions{align-items:flex-end}header{top:34px!important}body{padding-top:137px!important}}
+</style>
+<div class="survey-banner"><span>このSNSの感想をお聞かせください</span><a href="https://forms.gle/kcUsY4AN3BDaAypg8" target="_blank" rel="noopener noreferrer" title="アンケートに回答する">アンケートに回答</a><button type="button" id="resumeExperience">体験ガイド</button></div>
+<button type="button" class="experience-launch" id="restartExperience">チュートリアルを再開</button>
+<div class="experience-guide hidden" id="experienceGuide" role="dialog" aria-live="polite"><div class="eg-step" id="egStep"></div><h3 id="egTitle"></h3><p id="egText"></p><div class="eg-tip" id="egTip"></div><div class="eg-status" id="egStatus"></div><div class="eg-actions"><button type="button" class="eg-btn" id="egStop">中断</button><div><button type="button" class="eg-btn" id="egBack">戻る</button><button type="button" class="eg-btn primary" id="egNext">次へ</button></div></div></div>
+<script>
+(function(){
+ const URL='https://forms.gle/kcUsY4AN3BDaAypg8', key='walk_experience_tour_v2', q=s=>document.querySelector(s);
+ const guide=q('#experienceGuide');let at=0,basePostIds=[];
+ const steps=[
+  {title:'まず、プロフィールを設定しましょう',page:'profile',text:'実際のプロフィール画面で、表示名と週間目標を設定してください。アイコン画像も任意で追加できます。',tip:'入力後に「プロフィールを保存」を押したら、次へ進んでください。',target:'#profileForm'},
+  {title:'お試し投稿を作ってみましょう',page:'post',text:'次は実際の投稿画面です。入力例を用意しました。内容を自由に直して「投稿する」を押してください。',tip:'場所ではなく、共有したい散歩の雰囲気を意識すると投稿が楽しくなります。',target:'#walkForm',prepare:true},
+  {title:'投稿後の反応を見てみましょう',page:'timeline',text:'投稿にはVIEW、ハート、コメントが付きます。試作版では、体験を分かりやすくするため少し待つとデモ反応が加わります。',tip:'約15秒後から反応が始まります。実際のサービスでは、他の利用者からの反応を想定しています。',target:'#timeline-container',reaction:true},
+  {title:'BGMで散歩の空気を演出',page:'bgm',text:'投稿を見る時間にも雰囲気を持たせられるよう、3種類のBGMを用意しています。好きな曲の「再生」を押してみてください。',tip:'画面下のミニプレイヤーで再生と停止ができます。',target:'#page-bgm'},
+  {title:'環境音も記録できます',page:'record',text:'風、水、鳥の声など、その場所ならではの音を最大10秒録音して投稿へ添付できます。',tip:'マイク許可が必要です。今は録音せず、機能を見るだけでも大丈夫です。',target:'#page-record'},
+  {title:'GPSルートも散歩の思い出に',page:'gps',text:'歩いた軌跡を記録し、投稿に添付できます。写真や文章だけでなく「どう歩いたか」も残せます。',tip:'位置情報の許可が必要です。屋外での利用を想定した試作機能です。',target:'#page-gps'},
+  {title:'こんな散歩SNSを作っています！',page:'timeline',text:'散歩の記録、群馬一周、BGM、環境音、GPSを組み合わせ、歩くことが少し楽しみになるSNSを目指しています。',tip:'よろしければ、体験した感想をアンケートでお聞かせください。チュートリアル後も画面上部から回答できます。',target:'#journeyDashboard',final:true}
+ ];
+ function clearHighlight(){document.querySelectorAll('.tour-highlight').forEach(x=>x.classList.remove('tour-highlight'))}
+ function switchTo(page){if(typeof switchPage==='function')switchPage(page)}
+ function preparePost(){const now=new Date();now.setMinutes(now.getMinutes()-now.getTimezoneOffset());const vals={title:'今日の小さな散歩',datetime:now.toISOString().slice(0,16),location:'近所のお気に入りの道',durationValue:'20',distanceValue:'1.2',routePoint:'季節の変化を感じられる道でした。',thoughts:'少し歩くだけでも気分転換になりました。'};Object.entries(vals).forEach(([id,v])=>{const el=q('#'+id);if(el&&!el.value)el.value=v})}
+ function hasNewPost(){if(typeof getPosts!=='function')return false;return getPosts().some(p=>p.isMine&&!basePostIds.includes(p.id))}
+ function show(){clearHighlight();const s=steps[at];guide.classList.remove('hidden');q('#egStep').textContent=`体験チュートリアル ${at+1} / ${steps.length}`;q('#egTitle').textContent=s.title;q('#egText').textContent=s.text;q('#egTip').textContent=s.tip;q('#egBack').style.visibility=at?'visible':'hidden';q('#egNext').textContent=s.final?'アンケートを開いて完了':'次へ';q('#egNext').disabled=false;q('#egStatus').textContent='';switchTo(s.page);setTimeout(()=>{if(s.prepare)preparePost();const t=q(s.target);if(t){t.classList.add('tour-highlight');t.scrollIntoView({behavior:'smooth',block:'center'})}if(at===1){const ok=hasNewPost();q('#egNext').disabled=!ok;q('#egStatus').textContent=ok?'お試し投稿を確認しました。次へ進めます。':'お試し投稿を投稿すると、次へ進めます。'}if(s.reaction)q('#egStatus').textContent='投稿カードのVIEW・ハート・コメントを観察してみてください。';},180)}
+ function start(reset=false){if(reset){at=0;basePostIds=typeof getPosts==='function'?getPosts().filter(p=>p.isMine).map(p=>p.id):[]}show()}
+ function stop(done=false){clearHighlight();guide.classList.add('hidden');if(done)localStorage.setItem(key,'complete');else localStorage.setItem(key,String(at))}
+ q('#egNext').onclick=()=>{const s=steps[at];if(at===1&&!hasNewPost())return;if(s.final){window.open(URL,'_blank','noopener,noreferrer');stop(true);return}at++;show()};q('#egBack').onclick=()=>{if(at){at--;show()}};q('#egStop').onclick=()=>stop(false);q('#resumeExperience').onclick=()=>{const saved=localStorage.getItem(key);at=saved&&saved!=='complete'?Math.min(Number(saved)||0,steps.length-1):0;basePostIds=typeof getPosts==='function'?getPosts().filter(p=>p.isMine).map(p=>p.id):[];show()};q('#restartExperience').onclick=()=>start(true);
+ document.addEventListener('submit',e=>{if(e.target.id==='walkForm'&&at===1)setTimeout(()=>{if(hasNewPost()){q('#egNext').disabled=false;q('#egStatus').textContent='お試し投稿を確認しました。次へ進めます。'}},350)});
+ const saved=localStorage.getItem(key);if(saved!=='complete'){at=Math.min(Number(saved)||0,steps.length-1);basePostIds=typeof getPosts==='function'?getPosts().filter(p=>p.isMine).map(p=>p.id):[];setTimeout(show,400)}
+})();
+</script>
+</body>
+</html>
